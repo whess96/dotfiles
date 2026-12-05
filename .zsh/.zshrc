@@ -119,4 +119,5 @@ eval "$(/opt/homebrew/bin/brew shellenv)"
 # To customize prompt, run `p10k configure` or edit $DOTZSH/.p10k.zsh.
 [[ ! -f $DOTZSH/.p10k.zsh ]] || source $DOTZSH/.p10k.zsh
 
-[ -f ~/.fzf.zsh ] && source ~/.fzf.zsh
+# Run fzf
+source <(fzf --zsh)

@@ -4,6 +4,13 @@
 dir_exists() {
     [ -d "$@" ]
 }
+
+# Brew install necessary packages
+brew update
+brew install python vim # We want the brew version of vim built w/ python
+brew install fzf # Fuzzy finder
+brew install --cask font-meslo-for-powerlevel10k # Nice font
+
 # Setup environmental variables
 export DOTDIR=$HOME/.dotfiles
 
