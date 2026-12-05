@@ -66,11 +66,38 @@ info "Installing Homebrew packages from Brewfile"
 brew update
 brew bundle --file="$DOTDIR/Brewfile"
 
+# iTerm2 is installed here, not in the Brewfile, because `brew bundle` fails
+# when the app already exists from a non-Homebrew install.
+[ -d /Applications/iTerm.app ] || brew install --cask iterm2
+
 # --- Symlinks ----------------------------------------------------------------
 link "$DOTDIR/.zsh/.zshrc"     "$HOME/.zshrc"
 link "$DOTDIR/.vim/vimrc"      "$HOME/.vimrc"
 link "$DOTDIR/.vim/.ideavimrc" "$HOME/.ideavimrc"
 link "$DOTDIR/.gitconfig"      "$HOME/.gitconfig"
+link "$DOTDIR/.gitignore_global" "$HOME/.gitignore_global"
+
+# --- iTerm2 profile ---------------------------------------------------------------
+# iTerm loads any JSON in DynamicProfiles and reloads it when the file changes,
+# so the profile stays in sync with this repo. Edits made in iTerm's UI to a
+# dynamic profile are not saved, so make changes in the JSON file instead.
+iterm_profile=$DOTDIR/app_settings/iterm/dotfiles-profile.json
+iterm_dir="$HOME/Library/Application Support/iTerm2/DynamicProfiles"
+mkdir -p "$iterm_dir"
+link "$iterm_profile" "$iterm_dir/dotfiles-profile.json"
+
+iterm_guid=$(plutil -extract Profiles.0.Guid raw -o - "$iterm_profile")
+if [ "$(defaults read com.googlecode.iterm2 "Default Bookmark Guid" 2>/dev/null || true)" != "$iterm_guid" ]; then
+    if ps -axo comm= | grep -q '/iTerm.app/Contents/MacOS/iTerm2$'; then
+        # iTerm rewrites its preferences when it quits, which would undo this.
+        warn "iTerm2 is running, so its default profile wasn't changed. Either quit"
+        warn "iTerm2 and re-run this script from Terminal, or pick the 'Dotfiles'"
+        warn "profile in iTerm2 > Settings > Profiles > Other Actions > Set as Default."
+    else
+        defaults write com.googlecode.iterm2 "Default Bookmark Guid" -string "$iterm_guid"
+        info "Set the 'Dotfiles' profile as iTerm2's default"
+    fi
+fi
 
 # --- zsh: oh-my-zsh, powerlevel10k and plugins --------------------------------
 omz=$DOTDIR/.zsh/.oh-my-zsh
@@ -99,6 +126,48 @@ fi
 if [ ! -x "$(go env GOPATH)/bin/gopls" ]; then
     info "Installing vim-go binaries"
     vim -es -u "$HOME/.vimrc" -i NONE +GoInstallBinaries +qall </dev/null || true
+fi
+
+# --- macOS preferences -------------------------------------------------------------
+if [ -n "${SKIP_MACOS:-}" ]; then
+    info "SKIP_MACOS is set, not applying macOS preferences"
+else
+    "$DOTDIR/macos.sh"
+fi
+
+# --- SSH key and GitHub ----------------------------------------------------------
+# These steps prompt for input, so they only run in an interactive terminal.
+if [ -t 0 ]; then
+    ssh_key=$HOME/.ssh/id_ed25519
+    if [ ! -f "$ssh_key" ]; then
+        info "Generating an SSH key at $ssh_key"
+        mkdir -p "$HOME/.ssh" && chmod 700 "$HOME/.ssh"
+        ssh-keygen -t ed25519 -C "$(git config --global user.email)" -f "$ssh_key"
+    fi
+
+    # Keep the key's passphrase in the macOS keychain and load it automatically.
+    ssh_config=$HOME/.ssh/config
+    if ! grep -qs '^Host github.com' "$ssh_config"; then
+        info "Adding a github.com entry to $ssh_config"
+        printf '\nHost github.com\n  AddKeysToAgent yes\n  UseKeychain yes\n  IdentityFile %s\n' \
+            "$ssh_key" >>"$ssh_config"
+        chmod 600 "$ssh_config"
+    fi
+
+    if ! gh auth status >/dev/null 2>&1; then
+        info "Logging in to GitHub (choose to upload your SSH public key when asked)"
+        gh auth login --hostname github.com --git-protocol ssh --web
+    fi
+
+    # The README clones over HTTPS; switch to SSH now that a key is set up.
+    origin=$(git -C "$DOTDIR" remote get-url origin 2>/dev/null || true)
+    if [[ $origin == https://github.com/* ]]; then
+        ssh_origin="git@github.com:${origin#https://github.com/}"
+        git -C "$DOTDIR" remote set-url origin "$ssh_origin"
+        info "Switched the dotfiles remote to $ssh_origin"
+    fi
+else
+    info "Not an interactive terminal, skipping SSH key and GitHub login"
 fi
 
 info "Done! Open a new terminal window to load the new shell config."

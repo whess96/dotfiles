@@ -1,0 +1,14 @@
+# Global gitignore, applied to every repo via core.excludesfile in .gitconfig.
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+
+# Editors
+*.swp
+*.swo
+*~
+.idea/
+.vscode/

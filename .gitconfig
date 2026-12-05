@@ -10,7 +10,12 @@
   ui = auto
 [core]
   editor = vim
+  excludesfile = ~/.gitignore_global
 [alias]
   co = checkout
   br = branch
 
+# Machine-specific overrides (e.g. a work email or signing key). Keep this last
+# so its values win. Git silently skips it if the file doesn't exist.
+[include]
+  path = ~/.gitconfig.local
