@@ -110,6 +110,7 @@ bindkey '^R' history-incremental-search-backward
 # For a full list of active aliases, run `alias`.
 #
 
+source $DOTDIR/.base_aliases.sh
 source $HOME/.aliases.sh
 
 # Force system to use brew installed vim
