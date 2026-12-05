@@ -11,6 +11,8 @@ export DOTDIR=$HOME/.dotfiles
 [ ! -d $DOTDIR"/.vim/undodir" ] && mkdir $DOTDIR"/.vim/undodir"
 [ ! -L $HOME"/.vimrc" ] && ln -sv $DOTDIR"/.vim/vimrc" $HOME"/.vimrc"
 [ ! -L $HOME"/.ideavimrc" ] && ln -sv $DOTDIR"/.vim/.ideavimrc" $HOME"/.ideavimrc"
+# More linking fun
+[ ! -L $HOME"/.gitconfig" ] && ln -sv $DOTDIR"/.gitconfig" $HOME"/.gitconfig"
 
 # Setup zsh
 omz=$DOTDIR/.zsh/.oh-my-zsh
