@@ -66,11 +66,38 @@ info "Installing Homebrew packages from Brewfile"
 brew update
 brew bundle --file="$DOTDIR/Brewfile"
 
+# iTerm2 is installed here, not in the Brewfile, because `brew bundle` fails
+# when the app already exists from a non-Homebrew install.
+[ -d /Applications/iTerm.app ] || brew install --cask iterm2
+
 # --- Symlinks ----------------------------------------------------------------
 link "$DOTDIR/.zsh/.zshrc"     "$HOME/.zshrc"
 link "$DOTDIR/.vim/vimrc"      "$HOME/.vimrc"
 link "$DOTDIR/.vim/.ideavimrc" "$HOME/.ideavimrc"
 link "$DOTDIR/.gitconfig"      "$HOME/.gitconfig"
+link "$DOTDIR/.gitignore_global" "$HOME/.gitignore_global"
+
+# --- iTerm2 profile ---------------------------------------------------------------
+# iTerm loads any JSON in DynamicProfiles and reloads it when the file changes,
+# so the profile stays in sync with this repo. Edits made in iTerm's UI to a
+# dynamic profile are not saved, so make changes in the JSON file instead.
+iterm_profile=$DOTDIR/app_settings/iterm/dotfiles-profile.json
+iterm_dir="$HOME/Library/Application Support/iTerm2/DynamicProfiles"
+mkdir -p "$iterm_dir"
+link "$iterm_profile" "$iterm_dir/dotfiles-profile.json"
+
+iterm_guid=$(plutil -extract Profiles.0.Guid raw -o - "$iterm_profile")
+if [ "$(defaults read com.googlecode.iterm2 "Default Bookmark Guid" 2>/dev/null || true)" != "$iterm_guid" ]; then
+    if ps -axo comm= | grep -q '/iTerm.app/Contents/MacOS/iTerm2$'; then
+        # iTerm rewrites its preferences when it quits, which would undo this.
+        warn "iTerm2 is running, so its default profile wasn't changed. Either quit"
+        warn "iTerm2 and re-run this script from Terminal, or pick the 'Dotfiles'"
+        warn "profile in iTerm2 > Settings > Profiles > Other Actions > Set as Default."
+    else
+        defaults write com.googlecode.iterm2 "Default Bookmark Guid" -string "$iterm_guid"
+        info "Set the 'Dotfiles' profile as iTerm2's default"
+    fi
+fi
 
 # --- zsh: oh-my-zsh, powerlevel10k and plugins --------------------------------
 omz=$DOTDIR/.zsh/.oh-my-zsh
@@ -99,6 +126,13 @@ fi
 if [ ! -x "$(go env GOPATH)/bin/gopls" ]; then
     info "Installing vim-go binaries"
     vim -es -u "$HOME/.vimrc" -i NONE +GoInstallBinaries +qall </dev/null || true
+fi
+
+# --- macOS preferences -------------------------------------------------------------
+if [ -n "${SKIP_MACOS:-}" ]; then
+    info "SKIP_MACOS is set, not applying macOS preferences"
+else
+    "$DOTDIR/macos.sh"
 fi
 
 info "Done! Open a new terminal window to load the new shell config."
