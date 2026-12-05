@@ -135,28 +135,4 @@ else
     "$DOTDIR/macos.sh"
 fi
 
-# --- SSH key -------------------------------------------------------------------------
-# ssh-keygen prompts for a passphrase, so this only runs in an interactive terminal.
-if [ -t 0 ]; then
-    ssh_key=$HOME/.ssh/id_ed25519
-    if [ ! -f "$ssh_key" ]; then
-        info "Generating an SSH key at $ssh_key"
-        mkdir -p "$HOME/.ssh" && chmod 700 "$HOME/.ssh"
-        ssh-keygen -t ed25519 -C "$(git config --global user.email)" -f "$ssh_key"
-        info "To use this key with GitHub, add $ssh_key.pub at"
-        info "https://github.com/settings/keys (copy it with: pbcopy < $ssh_key.pub)"
-    fi
-
-    # Keep the key's passphrase in the macOS keychain and load it automatically.
-    ssh_config=$HOME/.ssh/config
-    if ! grep -qs '^Host github.com' "$ssh_config"; then
-        info "Adding a github.com entry to $ssh_config"
-        printf '\nHost github.com\n  AddKeysToAgent yes\n  UseKeychain yes\n  IdentityFile %s\n' \
-            "$ssh_key" >>"$ssh_config"
-        chmod 600 "$ssh_config"
-    fi
-else
-    info "Not an interactive terminal, skipping SSH key setup"
-fi
-
 info "Done! Open a new terminal window to load the new shell config."

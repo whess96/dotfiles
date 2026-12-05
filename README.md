@@ -21,13 +21,10 @@ Various configuration files for easy sharing across machines.
    - installs the zsh and vim plugins
    - installs the iTerm2 "Dotfiles" profile and makes it the default
    - applies the macOS preferences in `macos.sh` (set `SKIP_MACOS=1` to skip)
-   - creates an SSH key if needed and adds a `github.com` entry to
-     `~/.ssh/config`
 4. Open a new terminal window (iTerm2). Log out and back in for every macOS
    preference to take effect.
 
-Once the SSH key is added to GitHub (https://github.com/settings/keys), switch
-the remote over:
+Once an SSH key is set up with GitHub, switch the remote over:
 ```
 git -C ~/.dotfiles remote set-url origin git@github.com:whess96/dotfiles.git
 ```
