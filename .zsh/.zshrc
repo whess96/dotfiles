@@ -111,7 +111,7 @@ bindkey '^R' history-incremental-search-backward
 #
 
 source $DOTDIR/.base_aliases.sh
-source $HOME/.aliases.sh
+[[ -f $HOME/.aliases.sh ]] && source $HOME/.aliases.sh # machine-local aliases (optional)
 
 # Force system to use brew installed vim
 eval "$(/opt/homebrew/bin/brew shellenv)"
