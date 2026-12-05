@@ -85,50 +85,6 @@ zmodload -i zsh/complist
 
 # User configuration
 
-# Add Go Path and Root
-export GOPATH=$HOME/go
-PATH=$GOPATH/bin:$PATH
-PATH=/usr/local/go/bin:$PATH
-export GOROOT=/usr/local/go
-
-# Add Java Path
-export JAVA_HOME=$(/usr/libexec/java_home -v 1.8)
-# Maven credentials
-source $DOTDIR/creds/creds.sh
-
-# Add Anaconda Path
-PATH=/opt/anaconda3/bin:$PATH
-
-# Add general local bin path
-PATH=$PATH:/usr/local/bin/
-
-# Add nix path
-NIX_PATH=nixpkgs=/Users/whess/Documents/AndurilCode/anduril-nixpkgs
-if [ -e /Users/whess/.nix-profile/etc/profile.d/nix.sh ]; then . /Users/whess/.nix-profile/etc/profile.d/nix.sh; fi # added by Nix installer
-
-# Add nvm path
-export NVM_DIR="$HOME/.nvm"
-[ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"  # This loads nvm
-[ -s "$NVM_DIR/bash_completion" ] && \. "$NVM_DIR/bash_completion"  # This loads nvm bash_completion
-nvm use 12.13.0 >/dev/null
-
-## Set up GPG
-gpgconf --kill gpg-agent
-eval $(gpg-agent --daemon)
-GPG_TTY=$(tty)
-export GPG_TTY
-if [ -f "${HOME}/.gpg-agent-info" ]; then
-    . "${HOME}/.gpg-agent-info"
-    export GPG_AGENT_INFO
-    export SSH_AUTH_SOCK
-fi
-
-export SSH_AUTH_SOCK="$HOME/.gnupg/S.gpg-agent.ssh"
-gpg-connect-agent updatestartuptty /bye >/dev/null
-
-## Local build quay tags
-export LOCAL_BUILD_TAG=whess
-
 ## Use vi key bindindgs in zsh
 bindkey -v
 bindkey '^R' history-incremental-search-backward
@@ -155,6 +111,9 @@ bindkey '^R' history-incremental-search-backward
 #
 
 source $HOME/.aliases.sh
+
+# Force system to use brew installed vim
+eval "$(/opt/homebrew/bin/brew shellenv)"
 
 # To customize prompt, run `p10k configure` or edit $DOTZSH/.p10k.zsh.
 [[ ! -f $DOTZSH/.p10k.zsh ]] || source $DOTZSH/.p10k.zsh
