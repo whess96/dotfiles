@@ -135,14 +135,16 @@ else
     "$DOTDIR/macos.sh"
 fi
 
-# --- SSH key and GitHub ----------------------------------------------------------
-# These steps prompt for input, so they only run in an interactive terminal.
+# --- SSH key -------------------------------------------------------------------------
+# ssh-keygen prompts for a passphrase, so this only runs in an interactive terminal.
 if [ -t 0 ]; then
     ssh_key=$HOME/.ssh/id_ed25519
     if [ ! -f "$ssh_key" ]; then
         info "Generating an SSH key at $ssh_key"
         mkdir -p "$HOME/.ssh" && chmod 700 "$HOME/.ssh"
         ssh-keygen -t ed25519 -C "$(git config --global user.email)" -f "$ssh_key"
+        info "To use this key with GitHub, add $ssh_key.pub at"
+        info "https://github.com/settings/keys (copy it with: pbcopy < $ssh_key.pub)"
     fi
 
     # Keep the key's passphrase in the macOS keychain and load it automatically.
@@ -153,21 +155,8 @@ if [ -t 0 ]; then
             "$ssh_key" >>"$ssh_config"
         chmod 600 "$ssh_config"
     fi
-
-    if ! gh auth status >/dev/null 2>&1; then
-        info "Logging in to GitHub (choose to upload your SSH public key when asked)"
-        gh auth login --hostname github.com --git-protocol ssh --web
-    fi
-
-    # The README clones over HTTPS; switch to SSH now that a key is set up.
-    origin=$(git -C "$DOTDIR" remote get-url origin 2>/dev/null || true)
-    if [[ $origin == https://github.com/* ]]; then
-        ssh_origin="git@github.com:${origin#https://github.com/}"
-        git -C "$DOTDIR" remote set-url origin "$ssh_origin"
-        info "Switched the dotfiles remote to $ssh_origin"
-    fi
 else
-    info "Not an interactive terminal, skipping SSH key and GitHub login"
+    info "Not an interactive terminal, skipping SSH key setup"
 fi
 
 info "Done! Open a new terminal window to load the new shell config."

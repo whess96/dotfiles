@@ -4,7 +4,6 @@
 # Core tools
 brew "git"
 brew "git-lfs"        # .gitconfig configures the LFS filter
-brew "gh"             # GitHub CLI, used by setup.sh to log in and upload the SSH key
 brew "python"         # vim needs a Homebrew python
 brew "vim"            # built against the Homebrew python above
 brew "fzf"            # fuzzy finder (shell + fzf.vim)
