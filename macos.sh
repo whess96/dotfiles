@@ -49,7 +49,7 @@ defaults write com.apple.desktopservices DSDontWriteNetworkStores -bool true
 defaults write com.apple.desktopservices DSDontWriteUSBStores -bool true
 
 # --- Dock ------------------------------------------------------------------------
-defaults write com.apple.dock autohide -bool true
+defaults write com.apple.dock autohide -bool false
 defaults write com.apple.dock show-recents -bool false
 
 # --- Screenshots -----------------------------------------------------------------
