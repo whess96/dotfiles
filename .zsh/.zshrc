@@ -111,10 +111,13 @@ bindkey '^R' history-incremental-search-backward
 #
 
 source $DOTDIR/.base_aliases.sh
-source $HOME/.aliases.sh
+[[ -f $HOME/.aliases.sh ]] && source $HOME/.aliases.sh # machine-local aliases (optional)
 
 # Force system to use brew installed vim
 eval "$(/opt/homebrew/bin/brew shellenv)"
+
+# Use local bins
+export PATH="$HOME/.local/bin:$PATH"
 
 # To customize prompt, run `p10k configure` or edit $DOTZSH/.p10k.zsh.
 [[ ! -f $DOTZSH/.p10k.zsh ]] || source $DOTZSH/.p10k.zsh

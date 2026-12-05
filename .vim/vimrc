@@ -68,7 +68,7 @@ syntax on "Syntax highlighting
 set encoding=utf-8
 
 " Set color-scheme
-colorscheme dracula
+silent! colorscheme dracula " silent! so a fresh install (no plugins yet) does not error
 highlight Normal ctermbg=None
 let g:go_highlight_types = 1
 let g:go_highlight_fields = 1
